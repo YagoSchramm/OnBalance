@@ -1,209 +1,268 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../app_theme.dart';
+import 'onboarding_state.dart';
 
-class OnboardingPage extends StatefulWidget {
-  const OnboardingPage({super.key});
+class OnboardingPage extends StatelessWidget {
+  const OnboardingPage({super.key, this.onFinish});
 
-  @override
-  State<OnboardingPage> createState() => _OnboardingPageState();
-}
-
-class _OnboardingPageState extends State<OnboardingPage> {
-  final _pageController = PageController();
-  int _currentPage = 0;
-
-  static const _pages = [
-    _OnboardingStep(
-      image: 'assets/images/Landing_page_image.png',
-      title: 'Connect your smart scale',
-      description:
-          'Pair your BLE bioimpedance scale and let OnBalance collect each measurement automatically.',
-    ),
-  ];
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  void _goToNextPage() {
-    if (_currentPage == _pages.length - 1) {
-      return;
-    }
-
-    _pageController.nextPage(
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-    );
-  }
-
-  void _skipToLastPage() {
-    _pageController.animateToPage(
-      _pages.length - 1,
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
-    );
-  }
+  final VoidCallback? onFinish;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isLastPage = _currentPage == _pages.length - 1;
+    return ChangeNotifierProvider<OnboardingState>(
+      create: (_) => OnboardingState(onFinish: onFinish),
+      child: Scaffold(
+        body: SafeArea(
+          child: Consumer<OnboardingState>(
+            builder: (context, state, _) {
+              final theme = Theme.of(context);
+              final colorScheme = theme.colorScheme;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-          child: Column(
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: isLastPage ? null : _skipToLastPage,
-                  child: const Text('Skip'),
-                ),
-              ),
-              Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: _pages.length,
-                  onPageChanged: (page) {
-                    setState(() => _currentPage = page);
-                  },
-                  itemBuilder: (context, index) {
-                    return _OnboardingSlide(step: _pages[index]);
-                  },
-                ),
-              ),
-              const SizedBox(height: 20),
-              _PageIndicator(
-                currentPage: _currentPage,
-                pageCount: _pages.length,
-              ),
-              const SizedBox(height: 28),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: isLastPage ? () {} : _goToNextPage,
-                  child: Text(isLastPage ? 'Get started' : 'Continue'),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'OnBalance keeps your measurements organized from scale to insight.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
+              return Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+                    child: Row(
+                      children: List.generate(OnboardingState.totalPages, (i) {
+                        final active = i <= state.page;
+                        return Expanded(
+                          child: Container(
+                            height: 4,
+                            margin: EdgeInsets.only(
+                              right: i == OnboardingState.totalPages - 1 ? 0 : 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: active
+                                  ? colorScheme.primary
+                                  : colorScheme.outline.withOpacity(0.5),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ),
+
+                  Expanded(
+                    child: PageView(
+                      controller: state.controller,
+                      onPageChanged: state.onPageChanged,
+                      children: [
+                        // Página 1 — pareamento via BLE.
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 28),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                width: 132,
+                                height: 132,
+                                decoration: const BoxDecoration(
+                                  gradient: AppTheme.glowGradient,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.bluetooth_connected_rounded,
+                                  size: 56,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 32),
+                              Text(
+                                'Conecte sua balança inteligente',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.displayMedium,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'Pareie sua balança de bioimpedância via '
+                                'Bluetooth Low Energy e comece a capturar '
+                                'medições em segundos, sem digitar nada '
+                                'manualmente.',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: colorScheme.onSurface.withOpacity(0.7),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Página 2 — peso e composição corporal.
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 28),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                width: 132,
+                                height: 132,
+                                decoration: const BoxDecoration(
+                                  gradient: AppTheme.glowGradient,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.monitor_weight_outlined,
+                                  size: 56,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 32),
+                              Text(
+                                'Peso e composição corporal',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.displayMedium,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'Acompanhe peso, gordura corporal, massa '
+                                'muscular, IMC e hidratação em um só lugar, '
+                                'com contexto sobre o que cada métrica '
+                                'significa.',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: colorScheme.onSurface.withOpacity(0.7),
+                                ),
+                              ),
+                              const SizedBox(height: 24),
+                              Wrap(
+                                alignment: WrapAlignment.center,
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  Chip(
+                                    avatar: Icon(
+                                      Icons.scale_outlined,
+                                      size: 16,
+                                      color: colorScheme.primary,
+                                    ),
+                                    label: const Text('Peso'),
+                                  ),
+                                  Chip(
+                                    avatar: Icon(
+                                      Icons.water_drop_outlined,
+                                      size: 16,
+                                      color: colorScheme.primary,
+                                    ),
+                                    label: const Text('Gordura'),
+                                  ),
+                                  Chip(
+                                    avatar: Icon(
+                                      Icons.fitness_center_outlined,
+                                      size: 16,
+                                      color: colorScheme.primary,
+                                    ),
+                                    label: const Text('Massa muscular'),
+                                  ),
+                                  Chip(
+                                    avatar: Icon(
+                                      Icons.show_chart_rounded,
+                                      size: 16,
+                                      color: colorScheme.primary,
+                                    ),
+                                    label: const Text('IMC'),
+                                  ),
+                                  Chip(
+                                    avatar: Icon(
+                                      Icons.opacity_outlined,
+                                      size: 16,
+                                      color: colorScheme.primary,
+                                    ),
+                                    label: const Text('Hidratação'),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Página 3 — evolução e metas.
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 28),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              ClipRRect(
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.borderRadius),
+                                child: Image.asset(
+                                  'assets/images/Landing_page_image.png',
+                                  height: 260,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              const SizedBox(height: 32),
+                              Text(
+                                'Veja sua evolução',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.displayMedium,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'Gráficos de tendência e metas de peso te '
+                                'mostram, de forma clara, se você está no '
+                                'caminho certo ao longo do tempo.',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: colorScheme.onSurface.withOpacity(0.7),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(OnboardingState.totalPages, (i) {
+                        final active = i == state.page;
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          width: active ? 20 : 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: active
+                                ? colorScheme.primary
+                                : colorScheme.outline,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        );
+                      }),
+                    ),
+                  ),
+
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                    child: Row(
+                      children: [
+                        if (!state.isLastPage)
+                          TextButton(
+                            onPressed: state.skip,
+                            child: const Text('Pular'),
+                          )
+                        else
+                          const SizedBox(width: 64),
+                        const Spacer(),
+                        ElevatedButton(
+                          onPressed: state.next,
+                          child: Text(state.isLastPage ? 'Começar' : 'Avançar'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
     );
   }
-}
-
-class _OnboardingSlide extends StatelessWidget {
-  const _OnboardingSlide({required this.step});
-
-  final _OnboardingStep step;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Flexible(
-          flex: 6,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppTheme.borderRadius),
-              gradient: AppTheme.glowGradient,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(1.4),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppTheme.borderRadius - 1),
-                child: ColoredBox(
-                  color: theme.colorScheme.surface,
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Image.asset(
-                      step.image,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 34),
-        Text(
-          step.title,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.displayMedium,
-        ),
-        const SizedBox(height: 14),
-        Text(
-          step.description,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: theme.colorScheme.onSurface.withOpacity(0.68),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _PageIndicator extends StatelessWidget {
-  const _PageIndicator({
-    required this.currentPage,
-    required this.pageCount,
-  });
-
-  final int currentPage;
-  final int pageCount;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(pageCount, (index) {
-        final isActive = index == currentPage;
-
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOut,
-          width: isActive ? 28 : 9,
-          height: 9,
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          decoration: BoxDecoration(
-            color: isActive
-                ? AppTheme.waveformActive
-                : colorScheme.onSurface.withOpacity(0.14),
-            borderRadius: BorderRadius.circular(99),
-          ),
-        );
-      }),
-    );
-  }
-}
-
-class _OnboardingStep {
-  const _OnboardingStep({
-    required this.image,
-    required this.title,
-    required this.description,
-  });
-
-  final String image;
-  final String title;
-  final String description;
 }
