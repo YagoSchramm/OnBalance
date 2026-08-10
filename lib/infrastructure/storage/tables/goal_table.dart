@@ -1,3 +1,4 @@
+import 'package:on_balance/domain/entities/goal.dart';
 import 'package:on_balance/infrastructure/storage/tables/user_table.dart';
 
 class GoalTable {
@@ -20,4 +21,13 @@ CREATE TABLE $tableName(
   static const String bodyFat = "body_fat";
   static const String bmi = "bmi";
   static const String weight = "weight";
+
+  static Map<String, dynamic> toMap(Goal goal) {
+    return {
+      userId: goal.userId,
+      bodyFat: goal.bodyFat,
+      bmi: goal.bmi,
+      weight: goal.weight,
+    };
+  }
 }
