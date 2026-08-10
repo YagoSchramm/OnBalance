@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -22,65 +23,91 @@ class OnboardingPage extends StatelessWidget {
 
               return Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-                    child: Row(
-                      children: List.generate(OnboardingState.totalPages, (i) {
-                        final active = i <= state.page;
-                        return Expanded(
-                          child: Container(
-                            height: 4,
-                            margin: EdgeInsets.only(
-                              right: i == OnboardingState.totalPages - 1 ? 0 : 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: active
-                                  ? colorScheme.primary
-                                  : colorScheme.outline.withOpacity(0.5),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                        );
-                      }),
-                    ),
-                  ),
 
                   Expanded(
                     child: PageView(
                       controller: state.controller,
                       onPageChanged: state.onPageChanged,
                       children: [
-                        // Página 1 — pareamento via BLE.
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 28),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Container(
-                                width: 132,
-                                height: 132,
-                                decoration: const BoxDecoration(
-                                  gradient: AppTheme.glowGradient,
-                                  shape: BoxShape.circle,
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  const SizedBox(width: 12),
+                                  Text(
+                                    "Seja Bem vindo ao",
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.displayMedium
+                                        ?.copyWith(
+                                          color: colorScheme.onSurface
+                                              .withOpacity(0.7),
+                                        ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  const SizedBox(width: 12),
+                                  Text(
+                                    'On Balance',
+                                    textAlign: TextAlign.left,
+                                    style: theme.textTheme.displayLarge,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                  AppTheme.borderRadius,
                                 ),
-                                child: const Icon(
-                                  Icons.bluetooth_connected_rounded,
-                                  size: 56,
-                                  color: Colors.white,
+                                child: Image.asset(
+                                  'assets/images/widgets_image.png',
+                                  height: 260,
+                                  fit: BoxFit.cover,
                                 ),
                               ),
                               const SizedBox(height: 32),
                               Text(
-                                'Conecte sua balança inteligente',
+                                'Acompanhe rapidamente',
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.displayMedium,
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                'Pareie sua balança de bioimpedância via '
-                                'Bluetooth Low Energy e comece a capturar '
-                                'medições em segundos, sem digitar nada '
-                                'manualmente.',
+                                'O On Balance oferece de maneira fácil e descomplicada a sua evolução.',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: colorScheme.onSurface.withOpacity(0.7),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 28),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                CupertinoIcons.bluetooth,
+                                size: 56,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+
+                              const SizedBox(height: 32),
+                              Text(
+                                'Conexão rápida',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.displayMedium,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                "Pareamento automático, não se preocupe mais em capturar manualmente suas métricas.",
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodyLarge?.copyWith(
                                   color: colorScheme.onSurface.withOpacity(0.7),
@@ -90,30 +117,27 @@ class OnboardingPage extends StatelessWidget {
                           ),
                         ),
 
-                        // Página 2 — peso e composição corporal.
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 28),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Container(
-                                width: 132,
-                                height: 132,
-                                decoration: const BoxDecoration(
-                                  gradient: AppTheme.glowGradient,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.monitor_weight_outlined,
-                                  size: 56,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              const SizedBox(height: 32),
+                              const SizedBox(height: 8),
                               Text(
                                 'Peso e composição corporal',
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.displayMedium,
+                              ),
+                              const SizedBox(height: 24),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                  AppTheme.borderRadius,
+                                ),
+                                child: Image.asset(
+                                  'assets/images/Landing_page_image.png',
+                                  height: 260,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                               const SizedBox(height: 12),
                               Text(
@@ -121,89 +145,6 @@ class OnboardingPage extends StatelessWidget {
                                 'muscular, IMC e hidratação em um só lugar, '
                                 'com contexto sobre o que cada métrica '
                                 'significa.',
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  color: colorScheme.onSurface.withOpacity(0.7),
-                                ),
-                              ),
-                              const SizedBox(height: 24),
-                              Wrap(
-                                alignment: WrapAlignment.center,
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  Chip(
-                                    avatar: Icon(
-                                      Icons.scale_outlined,
-                                      size: 16,
-                                      color: colorScheme.primary,
-                                    ),
-                                    label: const Text('Peso'),
-                                  ),
-                                  Chip(
-                                    avatar: Icon(
-                                      Icons.water_drop_outlined,
-                                      size: 16,
-                                      color: colorScheme.primary,
-                                    ),
-                                    label: const Text('Gordura'),
-                                  ),
-                                  Chip(
-                                    avatar: Icon(
-                                      Icons.fitness_center_outlined,
-                                      size: 16,
-                                      color: colorScheme.primary,
-                                    ),
-                                    label: const Text('Massa muscular'),
-                                  ),
-                                  Chip(
-                                    avatar: Icon(
-                                      Icons.show_chart_rounded,
-                                      size: 16,
-                                      color: colorScheme.primary,
-                                    ),
-                                    label: const Text('IMC'),
-                                  ),
-                                  Chip(
-                                    avatar: Icon(
-                                      Icons.opacity_outlined,
-                                      size: 16,
-                                      color: colorScheme.primary,
-                                    ),
-                                    label: const Text('Hidratação'),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        // Página 3 — evolução e metas.
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 28),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              ClipRRect(
-                                borderRadius:
-                                    BorderRadius.circular(AppTheme.borderRadius),
-                                child: Image.asset(
-                                  'assets/images/Landing_page_image.png',
-                                  height: 260,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              const SizedBox(height: 32),
-                              Text(
-                                'Veja sua evolução',
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.displayMedium,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                'Gráficos de tendência e metas de peso te '
-                                'mostram, de forma clara, se você está no '
-                                'caminho certo ao longo do tempo.',
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodyLarge?.copyWith(
                                   color: colorScheme.onSurface.withOpacity(0.7),
@@ -250,9 +191,34 @@ class OnboardingPage extends StatelessWidget {
                         else
                           const SizedBox(width: 64),
                         const Spacer(),
-                        ElevatedButton(
-                          onPressed: state.next,
-                          child: Text(state.isLastPage ? 'Começar' : 'Avançar'),
+                        GestureDetector(
+                          onTap: state.next,
+
+                          child: Container(
+                            child: state.isLastPage
+                                ? Container(
+                                  padding: EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(24),
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
+                                    ),
+                                    child: Icon(
+                                      CupertinoIcons.checkmark_alt,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onPrimary,
+                                    ),
+                                  )
+                                : Icon(
+                                    CupertinoIcons.forward,
+                                    size: 28,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
+                                  ),
+                          ),
                         ),
                       ],
                     ),
