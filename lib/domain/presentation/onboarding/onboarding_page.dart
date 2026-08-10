@@ -1,14 +1,17 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:on_balance/domain/presentation/home/home_screen.dart';
 import 'package:provider/provider.dart';
 
 import '../app_theme.dart';
 import 'onboarding_state.dart';
 
 class OnboardingPage extends StatelessWidget {
-  const OnboardingPage({super.key, this.onFinish});
+  const OnboardingPage({super.key});
 
-  final VoidCallback? onFinish;
+  void onFinish(BuildContext context){
+    Navigator.push(context,MaterialPageRoute(builder: (context) => HomeScreen(),));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -185,14 +188,14 @@ class OnboardingPage extends StatelessWidget {
                       children: [
                         if (!state.isLastPage)
                           TextButton(
-                            onPressed: state.skip,
+                            onPressed:() => state.skip(context),
                             child: const Text('Pular'),
                           )
                         else
                           const SizedBox(width: 64),
                         const Spacer(),
                         GestureDetector(
-                          onTap: state.next,
+                          onTap: () => state.next(context),
 
                           child: Container(
                             child: state.isLastPage

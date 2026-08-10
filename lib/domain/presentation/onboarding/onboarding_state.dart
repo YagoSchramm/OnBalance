@@ -1,27 +1,21 @@
 import 'package:flutter/material.dart';
 
 class OnboardingState extends ChangeNotifier {
-  OnboardingState({this.onFinish});
-
+  OnboardingState({required this.onFinish});
   static const int totalPages = 3;
-
-  final VoidCallback? onFinish;
-
+  final void Function(BuildContext) onFinish;
   final PageController controller = PageController();
-
   int _page = 0;
   int get page => _page;
-
   bool get isLastPage => _page == totalPages - 1;
-
   void onPageChanged(int index) {
     _page = index;
     notifyListeners();
   }
 
-  void next() {
+  void next(BuildContext context) {
     if (isLastPage) {
-      onFinish?.call();
+      onFinish.call(context);
       return;
     }
     controller.nextPage(
@@ -30,9 +24,9 @@ class OnboardingState extends ChangeNotifier {
     );
   }
 
-  void skip() {
+  void skip(BuildContext context) {
     if (isLastPage) {
-      onFinish?.call();
+      onFinish.call(context);
       return;
     }
     controller.animateToPage(
