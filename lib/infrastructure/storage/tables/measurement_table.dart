@@ -1,3 +1,4 @@
+import 'package:on_balance/domain/entities/measurement.dart';
 import 'package:on_balance/infrastructure/storage/tables/user_table.dart';
 
 class MeasurementTable {
@@ -34,4 +35,19 @@ CREATE TABLE $tableName(
   static const String boneMass = "bone_mass";
   static const String visceralFat = "visceral_fat";
   static const String basalMetabolicRate = "basal_metabolic_rate";
+
+  static Map<String, dynamic> toMap(Measurement measurement) {
+    return {
+      userId: measurement.userId,
+      measuredAt: measurement.measuredAt.toIso8601String(),
+      weight: measurement.weight,
+      bodyFat: measurement.bodyFat,
+      bmi: measurement.bmi,
+      muscleMass: measurement.muscleMass,
+      bodyWater: measurement.bodyWater,
+      boneMass: measurement.boneMass,
+      visceralFat: measurement.visceralFat,
+      basalMetabolicRate: measurement.basalMetabolicRate,
+    };
+  }
 }
